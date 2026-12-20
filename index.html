@@ -41,11 +41,20 @@
     font-size: 1.75rem;
     letter-spacing: -0.01em;
   }
-  .pick { margin: 0 0 2rem; }
+  .pick { margin: 0; }
   .pick label {
     display: block;
-    margin-bottom: 0.5rem;
     font-weight: 700;
+  }
+  .hint { margin: 0 0 0.25rem; }
+  /* 목록을 내려가도 구 고르는 상자가 화면 위에 붙어 있게 한다 (SPEC 6장, 시험 과제 4) */
+  .pick-box {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 0 1.5rem;
+    padding: 0.5rem 0;
+    background: var(--bg);
   }
   select {
     min-width: 14rem;
@@ -65,16 +74,9 @@
     font-weight: 700;
   }
   .count:empty { display: none; }
-  .date {
-    margin: 2.5rem 0 0;
-    font-size: 0.875rem;
-    color: var(--label);
-  }
-  .source {
-    margin: 0.25rem 0 0;
-    font-size: 0.875rem;
-    color: var(--label);
-  }
+  /* 받은 날·출처는 본문과 같은 크기·색으로 적는다 (SPEC 6장, 시험 과제 5) */
+  .date { margin: 2.5rem 0 0; }
+  .source { margin: 0.25rem 0 0; }
   ul {
     list-style: none;
     margin: 0;
@@ -96,13 +98,15 @@
     line-height: 1.4;
   }
   dl { margin: 0; }
+  /* 카드 이름표 14→16px, 주소 17→19px (SPEC 6장 '카드 글자 크기') */
   dt {
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--label);
   }
   dd { margin: 0 0 0.7rem; }
   dd:last-child { margin-bottom: 0; }
+  dd.addr { font-size: 1.1875rem; }
   a {
     color: var(--accent);
     font-size: 1.2rem;
@@ -110,6 +114,12 @@
     font-variant-numeric: tabular-nums;
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+  /* 전화번호를 누르는 자리를 위아래로 넓힌다: 높이 48 이상 (SPEC 6장, 시험 과제 2) */
+  a.tel {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
   }
   a:focus-visible {
     outline: 3px solid var(--accent);
@@ -119,6 +129,7 @@
   @media print {
     body { background: #fff; padding: 0; }
     li { break-inside: avoid; }
+    .pick-box { position: static; }
   }
 </style>
 </head>
@@ -127,7 +138,10 @@
   <h1>복지콕</h1>
   <div class="pick">
     <label for="gu">사는 구를 골라 주세요</label>
-    <select id="gu" name="gu">
+    <p id="hint" class="hint">고르면 그 구의 복지관 이름, 주소, 전화번호가 나옵니다</p>
+  </div>
+  <div class="pick-box">
+    <select id="gu" name="gu" aria-describedby="hint">
       <option value="">구 고르기</option>
       <option value="강남구">강남구</option>
       <option value="강동구">강동구</option>
@@ -175,7 +189,7 @@ const 복지관들 = [
   {"이름": "강동종합사회복지관", "구": "강동구", "주소": "서울특별시 강동구 진황도로23길 7, 5-6층 (천호동, 천호3동 공공복합청사)", "전화": "02-2041-7800", "누리집": "www.kdswc.or.kr"},
   {"이름": "성내종합사회복지관", "구": "강동구", "주소": "서울특별시 강동구 성안로13길 56 (성내동)", "전화": "02-478-2555", "누리집": "http://snwelfare.com"},
   {"이름": "구세군강북종합사회복지관", "구": "강북구", "주소": "서울특별시 강북구 인수봉로20가길 24 (미아동)", "전화": "02-984-5811", "누리집": "www.gangbuk.or.kr"},
-  {"이름": "꿈의숲종합사회복지관", "구": "강북구", "주소": "서울특별시 강북구 오현로 208, 302동 (번동)", "전화": "9846777", "누리집": "http://www.bestbun3.org/"},
+  {"이름": "꿈의숲종합사회복지관", "구": "강북구", "주소": "서울특별시 강북구 오현로 208, 302동 (번동)", "전화": "9846777", "누리집": ""},
   {"이름": "번오마을종합사회복지관", "구": "강북구", "주소": "서울특별시 강북구 한천로115길 20 (번동, 번동주공영구임대아파트)", "전화": "02-981-5077", "누리집": ""},
   {"이름": "북서울종합사회복지관", "구": "강북구", "주소": "서울특별시 강북구 한천로105길 24, 202동 2층 (번동, 북서울종합사회복지관)", "전화": "02-987-5077", "누리집": "http://www.saeun.com/"},
   {"이름": "가양4종합사회복지관", "구": "강서구", "주소": "서울특별시 강서구 양천로57길 37 (가양동)", "전화": "02-2668-6689", "누리집": "http://www.gayang4.or.kr/"},
@@ -214,7 +228,7 @@ const 복지관들 = [
   {"이름": "방아골종합사회복지관", "구": "도봉구", "주소": "서울특별시 도봉구 시루봉로17길 42 (방학동)", "전화": "02-3491-0500", "누리집": ""},
   {"이름": "창동종합사회복지관", "구": "도봉구", "주소": "서울특별시 도봉구 덕릉로 329 (창동)", "전화": "02-993-3222", "누리집": "www.changdong21.or.kr"},
   {"이름": "동대문종합사회복지관", "구": "동대문구", "주소": "서울특별시 동대문구 약령시로5길 22 (제기동)", "전화": "02-920-4500", "누리집": "http://www.communitycenter.or.kr/"},
-  {"이름": "장안종합사회복지관", "구": "동대문구", "주소": "서울특별시 동대문구 한천로18길 서울특별시 동대문구 한천로18길", "전화": "02-2242-7564", "누리집": "https://janganwelfare.modoo.at/"},
+  {"이름": "장안종합사회복지관", "구": "동대문구", "주소": "서울특별시 동대문구 한천로18길 서울특별시 동대문구 한천로18길", "전화": "02-2242-7564", "누리집": ""},
   {"이름": "휘경이문누리종합사회복지관", "구": "동대문구", "주소": "서울특별시 동대문구 외대역동로 51 (휘경동)", "전화": "02-6324-4200", "누리집": "https://hinuri.kr"},
   {"이름": "대방종합사회복지관", "구": "동작구", "주소": "서울특별시 동작구 여의대방로44길 47 (대방동)", "전화": "02-826-2900", "누리집": ""},
   {"이름": "동작이수종합사회복지관", "구": "동작구", "주소": "서울특별시 동작구 동작대로35차길 7 호", "전화": "02-592-3721", "누리집": "isuwelfare.or.kr"},
@@ -278,10 +292,11 @@ const 구상자 = document.getElementById("gu");
 const 개수줄 = document.getElementById("count");
 const 목록 = document.getElementById("list");
 
-function 줄더하기(dl, 이름표, 내용) {
+function 줄더하기(dl, 이름표, 내용, 모양) {
   const dt = document.createElement("dt");
   dt.textContent = 이름표;
   const dd = document.createElement("dd");
+  if (모양) dd.className = 모양;
   if (typeof 내용 === "string") dd.textContent = 내용;
   else dd.appendChild(내용);
   dl.append(dt, dd);
@@ -292,10 +307,11 @@ function 카드만들기(곳) {
   const h2 = document.createElement("h2");
   h2.textContent = 곳.이름;
   const dl = document.createElement("dl");
-  줄더하기(dl, "주소", 곳.주소);
+  줄더하기(dl, "주소", 곳.주소, "addr");
   if (곳.전화) {
     const 전화 = document.createElement("a");
     전화.href = "tel:" + 곳.전화;
+    전화.className = "tel";
     전화.textContent = 곳.전화;
     줄더하기(dl, "전화", 전화);
   } else {
