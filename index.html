@@ -77,6 +77,17 @@
     font-weight: 700;
   }
   .count:empty { display: none; }
+  /* 저장해 둔 화면일 때만 목록 위에 보이는 표시 (SPEC 8장) */
+  .saved {
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.8rem;
+    font-weight: 700;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+  }
+  .saved[hidden] { display: none; }
   /* 받은 날·출처는 본문과 같은 크기·색으로 적는다 (SPEC 6장, 시험 과제 5) */
   .date { margin: 2.5rem 0 0; }
   .source { margin: 0.25rem 0 0; }
@@ -173,6 +184,7 @@
       <option value="중랑구">중랑구</option>
     </select>
   </div>
+  <p id="saved" class="saved" hidden></p>
   <p id="count" class="count" aria-live="polite"></p>
   <ul id="list"></ul>
   <p id="date" class="date"></p>
@@ -351,6 +363,24 @@ document.getElementById("date").textContent = "자료 받은 날: " + 받은날;
 
 구상자.addEventListener("change", 보여주기);
 보여주기();
+</script>
+<script>
+// 인터넷이 끊겨도 마지막 화면이 열리게 한다 (SPEC 8장). 공개 주소나 로컬 서버에서만 켜지고, 파일로 바로 열면 켜지지 않는다
+if ("serviceWorker" in navigator && window.isSecureContext && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// 저장해 둔 화면이면 sw.js 가 <html> 에 저장한 때를 적어 준다. 그때만 목록 위에 표시를 띄운다
+const 저장한때 = Number(document.documentElement.dataset.savedAt);
+if (저장한때) {
+  const 때 = new Date(저장한때);
+  const 두자리 = 수 => String(수).padStart(2, "0");
+  const 글 = 때.getFullYear() + "-" + 두자리(때.getMonth() + 1) + "-" + 두자리(때.getDate())
+    + " " + 두자리(때.getHours()) + ":" + 두자리(때.getMinutes());
+  const 표시 = document.getElementById("saved");
+  표시.textContent = "저장해 둔 화면 · 이 휴대폰이 저장한 때: " + 글;
+  표시.hidden = false;
+}
 </script>
 </body>
 </html>
